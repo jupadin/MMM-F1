@@ -7,7 +7,7 @@
 
 const NodeHelper = require('node_helper');
 const Log = require('logger');
-const DataFetcher = require('./datafetcher.js');
+// const DataFetcher = require('./datafetcher.js');
 
 module.exports = NodeHelper.create({
     start: function() {
@@ -18,17 +18,16 @@ module.exports = NodeHelper.create({
     socketNotificationReceived: function(notification, payload) {
         if (notification == "SET_CONFIG") {
             this.config = payload;
+            // Retrieve data from Server...
+            this.getData();
         }
-
-        // Retrieve data from Server...
-        this.getData();
     },
 
     /**
      * getData
      */
     getData: function() {
-        Log.info(`${this.name}: Start fetching data from F1-Server...`);
+        Log.info(`${this.name}: Fetching data from F1-Server...`);
 
         const season = this.config.season === "current" ? new Date().getFullYear() : this.config.season;
         const f1URL = `https://api.jolpi.ca/ergast/f1/${season}`;
@@ -80,28 +79,34 @@ module.exports = NodeHelper.create({
         .then(data => {
             const totalRaces = data.MRData.total;
             const season = data.MRData.RaceTable?.season;
-            let currentRound = null;
+            let currentRound = 0;
 
             // Extract the currentRound value where the season is currently at by looking in each element of the Race-Array
             // and checking if the "date" is in the past. If it is, the currentRound is increased by 1.
             const now = new Date();
-            data.MRData.RaceTable?.Races.forEach((e, i) => {
-                if (new Date(e.date) < now) {
-                    currentRound = i + 1;
+            data.MRData.RaceTable?.Races.forEach((race, index) => {
+                if (new Date(race.date) < now) {
+                    currentRound = index + 1;
                 }
             });
 
+            Log.debug(`${this.name}: Current round for season ${season} is ${currentRound} out of ${totalRaces}.`);
+            
             let upcomingGP = null;
 
             // If there are still races to go, extract upcoming Grand Prix.
             if (currentRound !== totalRaces) {
                 upcomingGP = this.mapScheduleData(data.MRData.RaceTable?.Races[currentRound]);
             }
+            if (!upcomingGP) {
+                Log.warn(`${this.name}: Could not determine upcoming Grand Prix.`);
+                return;
+            }
 
             Log.debug(`${this.name}: Fetched general data for season ${season} with ${totalRaces} races.`);
             Log.debug(`${this.name}: Fetched next Grand Prix: ${upcomingGP.raceName}.`);
 
-            this.sendSocketNotification("GENERAL", {season: season, total: totalRaces, currentRound: currentRound, nextGP: upcomingGP});
+            this.sendSocketNotification("GENERAL", {season: season, total: totalRaces, currentRound: currentRound + 1, nextGP: upcomingGP});
 
             Log.debug(`${this.name}: Successfully sent general data to the frontend.`);
             return data;
@@ -143,6 +148,8 @@ module.exports = NodeHelper.create({
             return;
         }
 
+        const self = this;
+
         // Fetch driver standings
         fetch(url, fetchOptions)
         .then(response => {
@@ -154,11 +161,19 @@ module.exports = NodeHelper.create({
         })
         .then(data => {
             const standingsTable = data.MRData.StandingsTable.StandingsLists[0]?.DriverStandings;
+
+            // If there are no standings available, due to the fact that the season has not started yet, send a "NODATA" notification to the frontend and return.
+            if (!standingsTable) {
+                self.sendSocketNotification("DRIVER", []);
+                return;
+            }
+
             const d = standingsTable.map(this.mapDriverStanding);
             const result = this.config.maxDrivers ? d.slice(0, this.config.maxDrivers) : d;
 
             if (!this.config.focusOnDrivers) {
-                return this.sendSocketNotification("DRIVER", result);
+                self.sendSocketNotification("DRIVER", result);
+                return;
             };
 
             // Check if focusOnDrivers is an array or a single value
@@ -205,12 +220,12 @@ module.exports = NodeHelper.create({
 
             });
 
-            this.sendSocketNotification("DRIVER", result);
+            self.sendSocketNotification("DRIVER", result);
             return;
         })
         .catch(error => {
             Log.error(`${this.name}: Error fetching driver standings - "${error}".`);
-            this.sendSocketNotification("ERROR");
+            self.sendSocketNotification("ERROR");
             return;
         });
     },
@@ -226,6 +241,8 @@ module.exports = NodeHelper.create({
             return;
         }
 
+        const self = this;
+
         fetch(url, fetchOptions)
         .then(response => {
             if (response.status != 200) {
@@ -236,11 +253,20 @@ module.exports = NodeHelper.create({
         })
         .then(data => {
             const standingsTable = data.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings;
+            Log.debug(data.MRData.StandingsTable.StandingsLists);
+
+            // If there are no standings available, due to the fact that the season has not started yet, send a "NODATA" notification to the frontend and return.
+            if (!standingsTable) {
+                self.sendSocketNotification("CONSTRUCTOR", []);
+                return;
+            }
+
             const d = standingsTable.map(this.mapConstructorStanding);
             const result = this.config.maxConstructors ? d.slice(0, this.config.maxConstructors) : d;
 
             if (!this.config.focusOnConstructors) {
-                return this.sendSocketNotification("CONSTRUCTOR", result);
+                self.sendSocketNotification("CONSTRUCTOR", result);
+                return;
             }
 
             // Check if focusOnConstructors is an array or a single value
@@ -283,12 +309,12 @@ module.exports = NodeHelper.create({
 
             });
 
-            this.sendSocketNotification("CONSTRUCTOR", result);
+            self.sendSocketNotification("CONSTRUCTOR", result);
             return;
         })
         .catch(error => {
             Log.error(`${this.name}: Error fetching constructor standings - "${error}".`);
-            this.sendSocketNotification("ERROR");
+            self.sendSocketNotification("ERROR");
             return;
         });
     },
@@ -304,6 +330,8 @@ module.exports = NodeHelper.create({
             return;
         }
 
+        const self = this;
+
         fetch(url, fetchOptions)
         .then(response => {
             if (response.status != 200) {
@@ -312,13 +340,13 @@ module.exports = NodeHelper.create({
             return response.json();
         })
         .then(data => {
-            const d = data.M
+            const d = data.MRData.RaceTable.Races.map(self.mapScheduleData);
 
-            this.sendSocketNotification("SCHEDULE", d);
+            self.sendSocketNotification("SCHEDULE", d);
         })
         .catch(error => {
-            Log.error(`${this.name}: ${error}.`);
-            this.sendSocketNotification("ERROR", error);
+            Log.error(`${self.name}: ${error}.`);
+            self.sendSocketNotification("ERROR", error);
             return;
         })
     },
@@ -367,6 +395,11 @@ module.exports = NodeHelper.create({
      * @returns 
      */
     mapScheduleData: function(event) {
+        if (!event) {
+            Log.warn(`${this.name}: No data available for mapping schedule data.`);
+            return null;
+        }
+
         const e = {
             season: event.season,
             currentRound: event.round,

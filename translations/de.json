@@ -9,5 +9,6 @@
     "UPCOMING_GP": "Nächster GP",
     "TRACK_LAYOUT": "Streckenlayout",
     "RACE": "Rennen",
-    "QUALIFYING": "Qualifying"
+    "QUALIFYING": "Qualifying",
+    "NODATA": "(Noch) Keine Daten verfügbar"
 }

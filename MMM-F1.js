@@ -52,6 +52,8 @@ Module.register("MMM-F1", {
         return {
             de: "translations/de.json",
             en: "translations/en.json",
+            fr: "translations/fr.json",
+            es: "translations/es.json",
         }
     },
 
@@ -96,6 +98,8 @@ Module.register("MMM-F1", {
             return wrapper;
         }
 
+        console.log(this.config.showStandings.toLowerCase());
+        console.log(`${this.name}: Showing standings for: ${this.config.showStandings.toLowerCase()}`);
 
         if (this.config.showStandings.toLowerCase() === "both") {
             
@@ -110,8 +114,9 @@ Module.register("MMM-F1", {
             const constructorStandingsTable = this.addConstructorStandings();
             wrapper.appendChild(constructorStandingsTable);
 
-        } else if (this.config.showStandings.toLowerCase() === "driver") {          
+        } else if (this.config.showStandings.toLowerCase() === "driver") {
             // Driver
+            Log.debug(`${this.name}: Only showing driver standings.`);
             const driverStandingsTable = this.addDriverStandings();
             wrapper.appendChild(driverStandingsTable);
 
@@ -188,7 +193,7 @@ Module.register("MMM-F1", {
             // nextGPDataRow4.className = "nextGPDataRow4";
             const nextGPData4 = document.createElement("td");
             nextGPData4.className = "nextGPFP1";
-            nextGPData4.innerHTML = `FP1: ${new Date(nextGP.firstPractice.date + " " + nextGP.firstPractice.time).toLocaleString()}`;
+            nextGPData4.innerHTML = `FP1: ${new Date(nextGP.firstPractice.date + " " + nextGP.firstPractice.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}`;
             nextGPDataRow4.appendChild(nextGPData4);
 
             table.appendChild(nextGPDataRow4);
@@ -200,7 +205,7 @@ Module.register("MMM-F1", {
                 const nextGPData5 = document.createElement("td");
                 nextGPData5.className = "nextGPFP2";
                 if (nextGP.secondPractice) {
-                    const nextGPSecondPractice = new Date(nextGP.secondPractice.date + " " + nextGP.secondPractice.time).toLocaleString();
+                    const nextGPSecondPractice = new Date(nextGP.secondPractice.date + " " + nextGP.secondPractice.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
                     nextGPData5.innerHTML = `FP2: ${nextGPSecondPractice}`;
                 } else {
                     nextGPData5.innerHTML = this.translate("NO_FP2");
@@ -217,7 +222,7 @@ Module.register("MMM-F1", {
                 const nextGPData6 = document.createElement("td");
                 nextGPData6.className = "nextGPFP3";
                 // if (nextGP.thirdPractice) {
-                    const nextGPThirdPractice = new Date(nextGP.thirdPractice.date + " " + nextGP.thirdPractice.time).toLocaleString();
+                    const nextGPThirdPractice = new Date(nextGP.thirdPractice.date + " " + nextGP.thirdPractice.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
                     nextGPData6.innerHTML = `FP3: ${nextGPThirdPractice}`;
                 // } else {
                 //     nextGPData6.innerHTML = this.translate("NO_FP3");
@@ -234,7 +239,7 @@ Module.register("MMM-F1", {
                 const nextGPData7 = document.createElement("td");
                 // nextGPData7.className = "nextGPData7";
                 if (nextGP.sprintQualifying) {
-                    const nextGPSprintQualifying = new Date(nextGP.sprintQualifying.date + " " + nextGP.sprintQualifying.time).toLocaleString();
+                    const nextGPSprintQualifying = new Date(nextGP.sprintQualifying.date + " " + nextGP.sprintQualifying.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
                     nextGPData7.innerHTML = `Sprint Qualifying: ${nextGPSprintQualifying}`;
                 } else {
                     nextGPData7.innerHTML = this.translate("NO_SPRINT_QUALIFYING");
@@ -250,7 +255,7 @@ Module.register("MMM-F1", {
                 const nextGPData8 = document.createElement("td");
                 // nextGPData8.className = "nextGPData8";
                 if (nextGP.sprint) {
-                    const nextGPSprint = new Date(nextGP.sprint.date + " " + nextGP.sprint.time).toLocaleString();
+                    const nextGPSprint = new Date(nextGP.sprint.date + " " + nextGP.sprint.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
                     nextGPData8.innerHTML = `Sprint: ${nextGPSprint}`;
                 } else {
                     nextGPData8.innerHTML = this.translate("NO_SPRINT");
@@ -264,7 +269,7 @@ Module.register("MMM-F1", {
             // nextGPDataRow9.className = "nextGPDataRow9";
             const nextGPData9 = document.createElement("td");
             // nextGPData9.className = "nextGPData9";
-            const nextGPQualifying = new Date(nextGP.qualifying.date + " " + nextGP.qualifying.time).toLocaleString();
+            const nextGPQualifying = new Date(nextGP.qualifying.date + " " + nextGP.qualifying.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
             nextGPData9.innerHTML = `Qualifying: ${nextGPQualifying}`;
             nextGPDataRow9.appendChild(nextGPData9);
 
@@ -275,7 +280,7 @@ Module.register("MMM-F1", {
             // nextGPDataRow10.className = "nextGPDataRow10";
             const nextGPData10 = document.createElement("td");
             nextGPData10.className = "bright";
-            const nextGPRace = new Date(nextGP.date + " " + nextGP.time).toLocaleString();
+            const nextGPRace = new Date(nextGP.date + " " + nextGP.time).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
             nextGPData10.innerHTML = `${this.translate("RACE")}: ${nextGPRace}`;
             nextGPDataRow10.appendChild(nextGPData10);
 
@@ -519,6 +524,15 @@ Module.register("MMM-F1", {
         // Header
         table.appendChild(this.createHeaderDriver());
 
+        if (!driverData || driverData.length === 0) {
+            const noDataMessage = document.createElement("td");
+            noDataMessage.className = "noDataMessage";
+            noDataMessage.setAttribute("colspan", 6);
+            noDataMessage.innerHTML = this.translate("NODATA");
+            table.appendChild(noDataMessage);
+            return table;
+        }
+
         // Driver Data
         // - Fading
         let currentFadeStep = 0;
@@ -608,6 +622,16 @@ Module.register("MMM-F1", {
             startFade = this.constructorData.length * this.config.fadePoint;
             fadeSteps = this.constructorData.length - startFade;
         }
+
+        if (!constructorData || constructorData.length === 0) {
+            const noDataMessage = document.createElement("td");
+            noDataMessage.className = "noDataMessage";
+            noDataMessage.setAttribute("colspan", 6);
+            noDataMessage.innerHTML = this.translate("NODATA");
+            table.appendChild(noDataMessage);
+            return table;
+        }
+
         // - Data
         var rowElement = null;
         constructorData.forEach((element, index) => {
@@ -672,7 +696,14 @@ Module.register("MMM-F1", {
             this.updateDom(this.config.animationSpeed);
         }
 
-        if ((this.scheduleData && this.driverData && this.constructorData)) {
+        console.log(this.scheduleData, this.driverData, this.constructorData);
+
+        if (
+            this.generalData &&
+            (this.config.showStandings === "constructor" && this.constructorData) || 
+            (this.config.showStandings === "driver" && this.driverData) ||
+            (this.config.showStandings === "both" && this.driverData && this.constructorData)
+        ) {
             let animationSpeed = this.config.animationSpeed;
             if (this.loaded) {
                 animationSpeed = 0;

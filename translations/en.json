@@ -7,5 +7,6 @@
     "UPDATED": "Updated",
     "ROUND": "Round",
     "UPCOMING_GP": "Upcoming GP",
-    "TRACK_LAYOUT": "Circuit Layout"
+    "TRACK_LAYOUT": "Circuit Layout",
+    "NODATA": "(Yet) No data available"
 }

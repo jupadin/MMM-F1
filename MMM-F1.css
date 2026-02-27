@@ -123,3 +123,7 @@ hr {
     background-color: var(--color-text-dimmed) !important;
     border-color: var(--color-text-dimmed) !important;
 }
+
+.MMM-F1 .noDataMessage {
+    text-align: center;
+}

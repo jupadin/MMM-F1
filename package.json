@@ -15,11 +15,5 @@
   "bugs": {
     "url": "https://github.com/jupadin/MMM-F1/issues"
   },
-  "homepage": "https://github.com/jupadin/MMM-F1#readme",
-  "dependencies": {
-    "request": "^2.88.2"
-  },
-  "devDependencies": {
-    "mocha": "^11.7.4"
-  }
+  "homepage": "https://github.com/jupadin/MMM-F1#readme"
 }
